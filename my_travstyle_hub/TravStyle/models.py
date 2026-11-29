@@ -41,7 +41,7 @@ class Booking(models.Model):
     def save(self, *args, **kwargs):
         if not self.reference:
             self.reference = f"TRV-{uuid.uuid4().hex[:6].upper()}"
-        if self.trip_id:
+        if self.trip_id and not self.total_amount:
             self.total_amount = self.trip.price_kes * self.seats
         super().save(*args, **kwargs)
 

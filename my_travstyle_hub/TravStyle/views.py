@@ -102,22 +102,41 @@ def trip_detail(request, trip_id):
 @require_POST
 def initiate_mpesa_booking(request, trip_id):
     trip = get_object_or_404(TripPackage, id=trip_id, is_active=True)
+    raw_amount = request.POST.get("amount", "").strip()
+    raw_phone = request.POST.get("phone_number", "")
+    raw_seats = request.POST.get("seats", "1")
+
     try:
-        seats = int(request.POST.get("seats", 1))
+        seats = int(raw_seats)
         if seats < 1 or seats > trip.available_seats:
             raise ValueError("Choose a valid number of seats within available seats.")
-        phone = normalize_kenyan_phone(request.POST.get("phone_number", ""))
+        phone = normalize_kenyan_phone(raw_phone)
+
+        if raw_amount:
+            amount = int(float(raw_amount))
+        else:
+            amount = int(trip.price_kes * seats)
+
+        if amount < 1:
+            raise ValueError("Enter a valid amount of at least KES 1.")
     except ValueError as exc:
         return render(
             request,
             "mpesa_trip_details.html",
-            {"trip": trip, "error": str(exc)},
+            {
+                "trip": trip,
+                "error": str(exc),
+                "entered_amount": raw_amount,
+                "entered_phone": raw_phone,
+                "entered_seats": raw_seats,
+            },
         )
 
     booking = Booking.objects.create(
         user=request.user,
         trip=trip,
         seats=seats,
+        total_amount=amount,
         payer_phone=phone,
         status="PENDING",
     )
@@ -126,7 +145,7 @@ def initiate_mpesa_booking(request, trip_id):
         stk_res = trigger_stk_push(
             phone_number=phone,
             amount=booking.total_amount,
-            account_reference=booking.reference,
+            account_reference="TravStyle",
             desc=f"TravStyle {booking.reference}",
         )
     except Exception as exc:
@@ -135,7 +154,13 @@ def initiate_mpesa_booking(request, trip_id):
         return render(
             request,
             "mpesa_trip_details.html",
-            {"trip": trip, "error": f"Daraja request error: {exc}"},
+            {
+                "trip": trip,
+                "error": f"Daraja request error: {exc}",
+                "entered_amount": amount,
+                "entered_phone": phone,
+                "entered_seats": seats,
+            },
         )
 
     if stk_res.get("ResponseCode") == "0":
@@ -159,6 +184,9 @@ def initiate_mpesa_booking(request, trip_id):
             "error": stk_res.get("errorMessage")
             or stk_res.get("ResponseDescription")
             or "Failed to initiate M-Pesa payment.",
+            "entered_amount": amount,
+            "entered_phone": phone,
+            "entered_seats": seats,
         },
     )
 

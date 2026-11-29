@@ -7,6 +7,8 @@ from urllib.request import Request, urlopen
 
 from django.conf import settings
 
+from my_travstyle_hub.TravStyle.models import Booking
+
 
 def normalize_kenyan_phone(raw_phone: str) -> str:
     digits = re.sub(r"\D", "", raw_phone or "")
@@ -47,8 +49,8 @@ def trigger_stk_push(phone_number: str, amount: int, account_reference: str, des
         "PartyB": settings.MPESA_SHORTCODE,
         "PhoneNumber": phone_number,
         "CallBackURL": settings.MPESA_CALLBACK_URL,
-        "AccountReference": account_reference,
-        "TransactionDesc": desc,
+        "AccountReference": "TravStyle",
+        "TransactionDesc": f"TravStyle {Booking.reference}",
     }
     request = Request(
         f"{base_url}/mpesa/stkpush/v1/processrequest",
@@ -65,3 +67,9 @@ def trigger_stk_push(phone_number: str, amount: int, account_reference: str, des
             return json.loads(response.read().decode("utf-8"))
     except HTTPError as error:
         return json.loads(error.read().decode("utf-8"))
+    except HTTPError as error:
+        body = error.read().decode("utf-8", errors="replace")
+        try:
+            return json.loads(body)
+        except json.JSONDecodeError:
+            return {"ResponseDescription": body or f"HTTP {error.code}"}
