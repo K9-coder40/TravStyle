@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | TravStyle{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h4 fw-bold mb-0 text-white text-shadow: 0 2px 8px rgba(0)">TravStyle Admin &amp; Operations Dashboard</h1>
+  <a href="{% url 'trip_create' %}" class="btn btn-primary btn-sm"> Add Trip Package</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="card shadow-sm ts-stat-card">
+      <div class="card-body">
+        <div class="text-muted small">Active Trip Packages</div>
+        <div class="h4 fw-bold mb-0">{{ trips|length }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card shadow-sm ts-stat-card">
+      <div class="card-body">
+        <div class="text-muted small">Total Bookings</div>
+        <div class="h4 fw-bold mb-0">{{ total_bookings }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card shadow-sm ts-stat-card">
+      <div class="card-body">
+        <div class="text-muted small">Confirmed Revenue</div>
+        <div class="h4 fw-bold text-success mb-0">KES {{ confirmed_revenue }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mb-2">Trip Packages</h2>
+<div class="table-responsive bg-white border rounded shadow-sm mb-4">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Title</th>
+        <th>Departure From</th>
+        <th>Destination</th>
+        <th>Departure</th>
+        <th>Price (KES)</th>
+        <th>Seats Left</th>
+        <th>Active</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for trip in trips %}
+        <tr>
+          <td class="fw-semibold">{{ trip.title }}</td>
+          <td>{{ trip.departure_from }}</td>
+          <td>{{ trip.destination }}</td>
+          <td>{{ trip.departure_date|date:"M d, Y H:i" }}</td>
+          <td>{{ trip.price_kes }}</td>
+          <td>{{ trip.available_seats }}</td>
+          <td>{% if trip.is_active %}Yes{% else %}No{% endif %}</td>
+          <td class="d-flex gap-1">
+            <a href="{% url 'trip_edit' trip.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+            <form method="post" action="{% url 'trip_delete' trip.id %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-3">No trips found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h5 mb-2">Recent Bookings</h2>
+<div class="table-responsive bg-white border rounded shadow-sm">
+  <table class="table table-sm align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Ref</th>
+        <th>User</th>
+        <th>Trip</th>
+        <th>Amount</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in recent_bookings %}
+        <tr>
+          <td>{{ b.reference }}</td>
+          <td>{{ b.user.username }}</td>
+          <td>{{ b.trip.title }}</td>
+          <td>KES {{ b.total_amount }}</td>
+          <td>{{ b.status }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">No bookings yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

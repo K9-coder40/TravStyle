@@ -1,0 +1,76 @@
+ {% extends "base.html" %}
+
+{% block title %}Booking {{ booking.reference }} | TravStyle{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h1 class="h4 fw-bold mb-0">Booking {{ booking.reference }}</h1>
+          {% if booking.status == "CONFIRMED" %}
+            <span class="badge bg-success fs-6">CONFIRMED</span>
+          {% elif booking.status == "PENDING" %}
+            <span class="badge bg-warning text-dark fs-6">PENDING PAYMENT</span>
+          {% elif booking.status == "FAILED" %}
+            <span class="badge bg-danger fs-6">FAILED</span>
+          {% else %}
+            <span class="badge bg-secondary fs-6">{{ booking.get_status_display }}</span>
+          {% endif %}
+        </div>
+
+        {% if booking.status == "PENDING" %}
+          <div class="alert alert-warning">
+            Check the M-Pesa prompt on <strong>{{ booking.payer_phone }}</strong> and enter your PIN. This page checks status automatically every few seconds.
+          </div>
+        {% elif booking.status == "CONFIRMED" %}
+          <div class="alert alert-success">
+            Payment confirmed! Keep your booking reference <strong>{{ booking.reference }}</strong> for boarding.
+          </div>
+        {% elif booking.status == "FAILED" %}
+          <div class="alert alert-danger">
+            Payment did not complete{% if latest_tx and latest_tx.result_desc %}: {{ latest_tx.result_desc }}{% endif %}.
+          </div>
+        {% endif %}
+
+        <dl class="row mb-3">
+          <dt class="col-sm-4">Trip</dt>
+          <dd class="col-sm-8">{{ booking.trip.title }} ({{ booking.trip.destination }})</dd>
+
+          <dt class="col-sm-4">Departure</dt>
+          <dd class="col-sm-8">{{ booking.trip.departure_date|date:"M d, Y H:i" }}</dd>
+
+          <dt class="col-sm-4">Seats</dt>
+          <dd class="col-sm-8">{{ booking.seats }}</dd>
+
+          <dt class="col-sm-4">Amount Paid / Due</dt>
+          <dd class="col-sm-8 fw-bold">KES {{ booking.total_amount }}</dd>
+
+          <dt class="col-sm-4">M-Pesa Phone</dt>
+          <dd class="col-sm-8">{{ booking.payer_phone }}</dd>
+
+          {% if latest_tx and latest_tx.mpesa_receipt_number %}
+            <dt class="col-sm-4">M-Pesa Receipt</dt>
+            <dd class="col-sm-8 text-success fw-bold">{{ latest_tx.mpesa_receipt_number }}</dd>
+          {% endif %}
+        </dl>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'booking_status' booking.reference %}" class="btn btn-outline-primary btn-sm">Refresh Status</a>
+          <a href="{% url 'my_bookings' %}" class="btn btn-outline-secondary btn-sm">My Bookings</a>
+          <a href="{% url 'home' %}" class="btn btn-link btn-sm">Back to Trips</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if booking.status == "PENDING" %}
+<script>
+  setTimeout(function () {
+    window.location.reload();
+  }, 4000);
+</script>
+{% endif %}
+{% endblock %}

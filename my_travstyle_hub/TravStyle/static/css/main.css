@@ -1,0 +1,243 @@
+:root {
+  --ts-navy: #0f172a;
+  --ts-slate: #1e293b;
+  --ts-emerald: #059669;
+  --ts-emerald-dark: #047857;
+  --ts-amber: #f59e0b;
+  --ts-blue: #1d4ed8;
+  --ts-bg: #f4f6f9;
+  --ts-card-radius: 14px;
+}
+
+body {
+  background-color: var(--ts-bg);
+  background-image: url('../images/bg.jpg');
+  color: #1e293b;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-repeat: inherit;
+  
+}
+
+/* Navbar */
+/* Navbar - Scaled up to balance the footer */
+.ts-navbar {
+  background: linear-gradient(90deg, var(--ts-navy) 0%, var(--ts-slate) 100%);
+  border-bottom: 3px solid var(--ts-amber);
+  min-height: 78px;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+}
+
+.ts-navbar .navbar-brand {
+  letter-spacing: 0.5px;
+  font-size: 1.65rem;
+}
+
+.ts-brand-accent {
+  color: var(--ts-amber);
+}
+
+.ts-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1.02rem;
+  font-weight: 500;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.ts-navbar .nav-link:hover,
+.ts-navbar .nav-link.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Hero Banner (Home) */
+.ts-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--ts-navy) 0%, var(--ts-blue) 100%);
+  color: #ffffff;
+  border-radius: var(--ts-card-radius);
+  padding: 3rem 2.25rem;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+}
+
+.ts-hero p {
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 640px;
+}
+
+/* Optional Background Video or Image Inside Hero */
+.ts-hero-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ts-hero-overlay {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cards & Trip Packages */
+.ts-card {
+  border: none;
+  border-radius: var(--ts-card-radius);
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ts-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.11);
+}
+
+/* Images & Media Frames */
+.ts-card-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+.ts-detail-img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: var(--ts-card-radius);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+}
+
+.ts-avatar-sm {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Videos & Embeds */
+.ts-video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--ts-card-radius);
+  overflow: hidden;
+  background-color: var(--ts-navy);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+}
+
+.ts-video-frame video,
+.ts-video-frame iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  display: block;
+}
+
+.ts-card-video {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+  background-color: var(--ts-navy);
+}
+
+/* Route & Fare Styling */
+.ts-route-pill {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+}
+
+.ts-price-tag {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ts-navy);
+}
+
+/* M-Pesa Action Button */
+.btn-mpesa {
+  background-color: var(--ts-emerald);
+  border-color: var(--ts-emerald);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+}
+
+.btn-mpesa:hover {
+  background-color: var(--ts-emerald-dark);
+  border-color: var(--ts-emerald-dark);
+  color: #ffffff;
+}
+
+/* Stat Cards (Admin Dashboard) */
+.ts-stat-card {
+  border: none;
+  border-left: 4px solid var(--ts-emerald);
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+/* footer */
+.ts-footer {
+  position: relative;
+  overflow: hidden;
+  border-top: 3px solid var(--ts-amber);
+  background-color: var(--ts-navy);
+  background-image: url('../images/logo\ \(2\).png');
+  background-size: 65% auto;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #ffffff;
+}
+
+.ts-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.72) 0%,
+    rgba(15, 23, 42, 0.62) 50%,
+    rgba(15, 23, 42, 0.75) 100%
+  );
+  z-index: 0;
+}
+
+.ts-footer > .container {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.ts-footer-link {
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  transition: color 0.15s ease, transform 0.15s ease;
+  display: inline-block;
+}
+
+.ts-footer-link:hover {
+  color: var(--ts-amber);
+  transform: translateX(2px);
+}
+.ts-footer .col-6,
+.ts-footer .col-md-4{
+    background: rgba(15,23,42,0.55);
+    backdrop-filter: blur(4px);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+}

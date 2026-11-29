@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings | TravStyle{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">My Bookings</h1>
+  <a href="{% url 'home' %}" class="btn btn-primary btn-sm">Book Another Trip</a>
+</div>
+
+{% if bookings %}
+  <div class="table-responsive bg-white border rounded shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Ref</th>
+          <th>Trip</th>
+          <th>Seats</th>
+          <th>Total (KES)</th>
+          <th>Payer Phone</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td class="fw-semibold">{{ b.reference }}</td>
+            <td>{{ b.trip.title }} <span class="text-muted small">({{ b.trip.destination }})</span></td>
+            <td>{{ b.seats }}</td>
+            <td>{{ b.total_amount }}</td>
+            <td>{{ b.payer_phone }}</td>
+            <td>
+              {% if b.status == "CONFIRMED" %}
+                <span class="badge bg-success">Confirmed</span>
+              {% elif b.status == "PENDING" %}
+                <span class="badge bg-warning text-dark">Pending</span>
+              {% elif b.status == "FAILED" %}
+                <span class="badge bg-danger">Failed</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ b.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td class="d-flex gap-1">
+              <a href="{% url 'booking_status' b.reference %}" class="btn btn-outline-primary btn-sm">Status</a>
+              {% if b.status == "PENDING" %}
+                <form method="post" action="{% url 'cancel_booking' b.reference %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info">You have no bookings yet. Browse trips on the home page to reserve a seat.</div>
+{% endif %}
+{% endblock %}

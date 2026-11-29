@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == "register" %}Register{% else %}Login{% endif %} | TravStyle{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold mb-3">
+          {% if mode == "register" %}Create an Account{% else %}Sign In to TravStyle{% endif %}
+        </h1>
+
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-primary w-100 mt-2">
+            {% if mode == "register" %}Register{% else %}Login{% endif %}
+          </button>
+        </form>
+
+        <hr class="my-3">
+        {% if mode == "register" %}
+          <p class="small mb-0 text-center">
+            Already have an account? <a href="{% url 'login' %}">Login here</a>
+          </p>
+        {% else %}
+          <p class="small mb-0 text-center">
+            New to TravStyle? <a href="{% url 'register' %}">Create an account</a>
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    # Public & Auth
+    path("", views.home, name="home"),
+    path("register/", views.register_user, name="register"),
+    path("login/", views.login_user, name="login"),
+    path("logout/", views.logout_user, name="logout"),
+
+    # User Dashboard & Bookings
+    path("bookings/", views.user_dashboard, name="my_bookings"),
+    path("user/dashboard/", views.user_dashboard, name="user_dashboard"),
+
+    # Trips, Booking & M-Pesa STK Push
+    path("trips/<int:trip_id>/", views.trip_detail, name="trip_detail"),
+    path("trips/<int:trip_id>/pay/", views.initiate_mpesa_booking, name="initiate_mpesa_booking"),
+    path("bookings/<str:reference>/status/", views.booking_status, name="booking_status"),
+    path("bookings/<str:reference>/cancel/", views.cancel_booking, name="cancel_booking"),
+
+    # Safaricom Daraja Callback (server-to-server webhook)
+    path("mpesa/callback/", views.mpesa_callback, name="mpesa_callback"),
+
+    # Staff / Admin Dashboard & Trip/Vehicle CRUD
+    path("dashboard/", views.admin_dashboard, name="admin_dashboard"),
+    path("dashboard/trips/add/", views.add_trip, name="trip_create"),
+    path("dashboard/trips/<int:trip_id>/edit/", views.update_trip, name="trip_edit"),
+    path("dashboard/trips/<int:trip_id>/delete/", views.delete_trip, name="trip_delete"),
+]
