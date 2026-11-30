@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 
 from django.conf import settings
 
-from my_travstyle_hub.TravStyle.models import Booking
+from .models import Booking
 
 
 def normalize_kenyan_phone(raw_phone: str) -> str:
