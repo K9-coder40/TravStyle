@@ -12,7 +12,7 @@
   <div class="col-sm-4">
     <div class="card shadow-sm ts-stat-card">
       <div class="card-body">
-        <div class="text-muted small">Active Trip Packages</div>
+        <div class="text-muted small text-info">Active Trip Packages</div>
         <div class="h4 fw-bold mb-0">{{ trips|length }}</div>
       </div>
     </div>
@@ -20,7 +20,7 @@
   <div class="col-sm-4">
     <div class="card shadow-sm ts-stat-card">
       <div class="card-body">
-        <div class="text-muted small">Total Bookings</div>
+        <div class="text-muted text-info small">Total Bookings</div>
         <div class="h4 fw-bold mb-0">{{ total_bookings }}</div>
       </div>
     </div>
@@ -28,14 +28,14 @@
   <div class="col-sm-4">
     <div class="card shadow-sm ts-stat-card">
       <div class="card-body">
-        <div class="text-muted small">Confirmed Revenue</div>
+        <div class="text-muted text-info small">Confirmed Revenue</div>
         <div class="h4 fw-bold text-success mb-0">KES {{ confirmed_revenue }}</div>
       </div>
     </div>
   </div>
 </div>
 
-<h2 class="h5 mb-2">Trip Packages</h2>
+<h2 class="h5 mb-2 text-warning">Trip Packages</h2>
 <div class="table-responsive bg-white border rounded shadow-sm mb-4">
   <table class="table table-hover align-middle mb-0">
     <thead class="table-light">
@@ -75,7 +75,7 @@
   </table>
 </div>
 
-<h2 class="h5 mb-2">Recent Bookings</h2>
+<h2 class="h5 mb-2 text-warning">Recent Bookings</h2>
 <div class="table-responsive bg-white border rounded shadow-sm">
   <table class="table table-sm align-middle mb-0">
     <thead class="table-light">
