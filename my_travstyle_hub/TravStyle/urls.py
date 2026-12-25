@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import api_views
 
 urlpatterns = [
     # Public & Auth
@@ -26,4 +27,6 @@ urlpatterns = [
     path("dashboard/trips/add/", views.add_trip, name="trip_create"),
     path("dashboard/trips/<int:trip_id>/edit/", views.update_trip, name="trip_edit"),
     path("dashboard/trips/<int:trip_id>/delete/", views.delete_trip, name="trip_delete"),
+    #api_views
+    path("api/trips/", api_views.api_trips, name="api_trips"),
 ]
