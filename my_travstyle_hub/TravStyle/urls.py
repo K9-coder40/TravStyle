@@ -31,5 +31,8 @@ urlpatterns = [
     path("api/trips/", api_views.api_trips, name="api_trips"),
     path("api/bookings/", api_views.api_create_booking, name="api_create_booking"),
     path("api/parcels/<str:tracking_number>/", api_views.api_parcel_status, name="api_parcel_status"),
+    #Authentication API endpoints
+    path("api/auth/register/", api_views.api_register, name="api_register"),
+    path("api/auth/login/", api_views.api_login, name="api_login"),
 
 ]
