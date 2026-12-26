@@ -160,3 +160,54 @@ def api_create_booking(request):
         },
         status=400,
     )
+@require_GET
+def api_trips(request):
+    origin = request.GET.get("origin", "").strip().lower()
+    destination = request.GET.get("destination", "").strip().lower()
+
+    qs = TripPackage.objects.filter(is_active=True).order_by("departure_date")
+    if origin:
+        qs = qs.filter(departure_from__icontains=origin)
+    if destination:
+        qs = qs.filter(destination__icontains=destination)
+
+    capacity = 14
+    data = []
+    for t in qs:
+        booked = sum(b.seats for b in t.bookings.filter(status="CONFIRMED"))
+        available = max(0, t.available_seats)
+        data.append(
+            {
+                "id": t.id,
+                "route": f"{t.departure_from} -> {t.destination}",
+                "departure_time": t.departure_date.isoformat() if t.departure_date else "",
+                "fare_amount": str(t.price_kes),
+                "is_dispatched": False,
+                "booked_seats_count": booked,
+                "available_seats": available,
+                "is_full": available == 0,
+                "vehicle": {
+                    "registration_number": t.title,
+                    "vehicle_type": "Shuttle",
+                    "capacity": max(capacity, booked + available),
+                },
+            }
+        )
+
+    return JsonResponse(data, safe=False)
+
+
+@require_GET
+def api_parcel_status(request, tracking_number):
+    booking = Booking.objects.select_related("trip").filter(reference__iexact=tracking_number).first()
+    if not booking:
+        return JsonResponse({"error": "Not found"}, status=404)
+
+    return JsonResponse(
+        {
+            "tracking_number": booking.reference,
+            "destination_stage": booking.trip.destination,
+            "status": booking.status,
+            "fee_amount": str(booking.total_amount),
+        }
+    )
