@@ -35,5 +35,6 @@ urlpatterns = [
     path("api/auth/register/", api_views.api_register, name="api_register"),
     path("api/auth/login/", api_views.api_login, name="api_login"),
     path("api/bookings/mine/", api_views.api_my_bookings, name="api_my_bookings"),
+    path("api/bookings/<str:reference>/ticket/", api_views.api_booking_ticket_pdf, name="api_booking_ticket_pdf"),
 
 ]

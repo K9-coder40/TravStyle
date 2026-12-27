@@ -1,4 +1,9 @@
 import json
+import io
+from django.http import FileResponse
+from reportlab.lib.pagesizes import A5
+from reportlab.lib import colors
+from reportlab.pdfgen import canvas
 from django.contrib.auth import authenticate, get_user_model
 from django.core import signing
 from django.http import JsonResponse
@@ -237,3 +242,87 @@ def api_my_bookings(request):
         for b in qs
     ]
     return JsonResponse(data, safe=False)
+@require_GET
+def api_booking_ticket_pdf(request, reference):
+    user = _get_user_from_request(request)
+    if not user:
+        return JsonResponse({"error": "Authentication required."}, status=401)
+
+    try:
+        booking = Booking.objects.select_related("trip").get(
+            reference=reference,
+            user=user,
+        )
+    except Booking.DoesNotExist:
+        return JsonResponse({"error": "Booking not found."}, status=404)
+
+    if booking.status.upper() != "CONFIRMED":
+        return JsonResponse(
+            {"error": "Ticket is only available for confirmed bookings."},
+            status=400,
+        )
+
+    buffer = io.BytesIO()
+    p = canvas.Canvas(buffer, pagesize=A5)
+    width, height = A5
+
+    # Navy Header Bar
+    p.setFillColor(colors.HexColor("#0F172A"))
+    p.rect(0, height - 80, width, 80, fill=1, stroke=0)
+
+    # Amber Accent Stripe
+    p.setFillColor(colors.HexColor("#F59E0B"))
+    p.rect(0, height - 85, width, 5, fill=1, stroke=0)
+
+    # Header Title
+    p.setFillColor(colors.white)
+    p.setFont("Helvetica-Bold", 20)
+    p.drawString(30, height - 45, "TravStyle E-Ticket")
+    p.setFont("Helvetica", 11)
+    p.drawString(30, height - 65, f"CONFIRMED • Ref: {booking.reference}")
+
+    # Ticket Details
+    y = height - 125
+    details = [
+        ("Passenger", user.username),
+        ("Route", f"{booking.trip.departure_from} -> {booking.trip.destination}"),
+        ("Vehicle", booking.trip.title),
+        (
+            "Departure",
+            booking.trip.departure_date.strftime("%Y-%m-%d %H:%M")
+            if booking.trip.departure_date
+            else "TBD",
+        ),
+        ("Seats", str(booking.seats)),
+        ("Amount Paid", f"KES {booking.total_amount}"),
+        ("M-Pesa Phone", booking.payer_phone),
+        ("Status", booking.status),
+    ]
+
+    for label, value in details:
+        p.setFillColor(colors.HexColor("#64748B"))
+        p.setFont("Helvetica", 10)
+        p.drawString(30, y, label)
+
+        p.setFillColor(colors.HexColor("#0F172A"))
+        p.setFont("Helvetica-Bold", 11)
+        p.drawString(150, y, str(value))
+        y -= 26
+
+    # Footer
+    p.setStrokeColor(colors.HexColor("#E2E8F0"))
+    p.line(30, y - 10, width - 30, y - 10)
+    p.setFillColor(colors.HexColor("#059669"))
+    p.setFont("Helvetica-Bold", 10)
+    p.drawString(30, y - 32, "Present this ticket at the boarding stage.")
+
+    p.showPage()
+    p.save()
+    buffer.seek(0)
+
+    return FileResponse(
+        buffer,
+        as_attachment=True,
+        filename=f"TravStyle_Ticket_{booking.reference}.pdf",
+        content_type="application/pdf",
+    )
