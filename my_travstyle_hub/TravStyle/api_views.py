@@ -211,3 +211,29 @@ def api_parcel_status(request, tracking_number):
             "fee_amount": str(booking.total_amount),
         }
     )
+@require_GET
+def api_my_bookings(request):
+    user = _get_user_from_request(request)
+    if not user:
+        return JsonResponse({"error": "Authentication required."}, status=401)
+
+    qs = (
+        Booking.objects.select_related("trip")
+        .filter(user=user)
+        .order_by("-id")
+    )
+    data = [
+        {
+            "reference": b.reference,
+            "trip_id": b.trip.id,
+            "route": f"{b.trip.departure_from} -> {b.trip.destination}",
+            "vehicle": b.trip.title,
+            "departure_time": b.trip.departure_date.isoformat() if b.trip.departure_date else "",
+            "seats": b.seats,
+            "total_amount": b.total_amount,
+            "payer_phone": b.payer_phone,
+            "status": b.status,
+        }
+        for b in qs
+    ]
+    return JsonResponse(data, safe=False)
