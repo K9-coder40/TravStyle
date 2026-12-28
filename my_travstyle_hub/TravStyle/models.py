@@ -66,3 +66,23 @@ class MpesaTransaction(models.Model):
 
     def __str__(self):
         return f"{self.checkout_request_id} ({self.mpesa_receipt_number or 'Pending'})"
+    
+class Parcel(models.Model):
+    STATUS_CHOICES = [
+        ("RECEIVED", "Received at Stage"),
+        ("IN_TRANSIT", "In Transit"),
+        ("ARRIVED", "Arrived at Destination"),
+        ("DELIVERED", "Delivered"),
+    ]
+
+    tracking_number = models.CharField(max_length=20, unique=True)
+    sender_name = models.CharField(max_length=120, blank=True)
+    receiver_name = models.CharField(max_length=120, blank=True)
+    receiver_phone = models.CharField(max_length=20, blank=True)
+    destination_stage = models.CharField(max_length=120)
+    fee_amount = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="RECEIVED")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.tracking_number} -> {self.destination_stage} ({self.status})"

@@ -10,7 +10,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import Booking, MpesaTransaction, TripPackage
+from .models import Booking, MpesaTransaction, Parcel, TripPackage
 from .mpesa import normalize_kenyan_phone, trigger_stk_push
 
 User = get_user_model()
@@ -326,3 +326,16 @@ def api_booking_ticket_pdf(request, reference):
         filename=f"TravStyle_Ticket_{booking.reference}.pdf",
         content_type="application/pdf",
     )
+@require_GET
+def api_parcel_status(request, tracking_number):
+    try:
+        parcel = Parcel.objects.get(tracking_number__iexact=tracking_number.strip())
+    except Parcel.DoesNotExist:
+        return JsonResponse({"error": "Waybill not found."}, status=404)
+
+    return JsonResponse({
+        "tracking_number": parcel.tracking_number,
+        "destination_stage": parcel.destination_stage,
+        "status": parcel.status,
+        "fee_amount": str(parcel.fee_amount),
+    })
